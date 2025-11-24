@@ -15,10 +15,15 @@ public class SimulatorApplication extends javafx.application.Application {
   private static final String APP_NAME = "Firefighter simulator";
   private static final int ROW_COUNT = 20;
   private static final int COLUMN_COUNT = 20;
-  private static final int BOX_WIDTH = 50;
-  private static final int BOX_HEIGHT = 50;
-  public static final int INITIAL_FIRE_COUNT = 3;
-  public static final int INITIAL_FIREFIGHTER_COUNT = 6;
+  private static final int SQUARE_WIDTH = 40;
+  private static final int SQUARE_HEIGHT = 40;
+  public static final int INITIAL_FIRE_COUNT = 8;
+  public static final int INITIAL_FIREFIGHTER_COUNT = 3;
+  public static final int INITIAL_CLOUD_COUNT = 15;
+  public static final int INITIAL_MOTORIZEDFIREFIGHTER_COUNT = 2;
+  public static final int INITIAL_MOUNTAIN_COUNT = 15;
+  public static final int INITIAL_ROAD_COUNT = 10;
+  public static final int INITIAL_ROCKERY_COUNT = 20;
 
   private Stage primaryStage;
   private Parent view;
@@ -26,7 +31,7 @@ public class SimulatorApplication extends javafx.application.Application {
     this.primaryStage = primaryStage;
     this.primaryStage.setTitle(APP_NAME);
     this.primaryStage.setOnCloseRequest(event -> Platform.exit());
-    this.primaryStage.setResizable(true);
+    this.primaryStage.setResizable(false);
     this.primaryStage.sizeToScene();
   }
 
@@ -43,8 +48,8 @@ public class SimulatorApplication extends javafx.application.Application {
     loader.setLocation(location);
     view = loader.load();
     Controller controller = loader.getController();
-    controller.initialize(BOX_WIDTH, BOX_HEIGHT, COLUMN_COUNT, ROW_COUNT,
-            INITIAL_FIRE_COUNT, INITIAL_FIREFIGHTER_COUNT);
+    controller.initialize(SQUARE_WIDTH, SQUARE_HEIGHT, COLUMN_COUNT, ROW_COUNT,
+            INITIAL_FIRE_COUNT, INITIAL_FIREFIGHTER_COUNT, INITIAL_CLOUD_COUNT,INITIAL_MOTORIZEDFIREFIGHTER_COUNT,INITIAL_MOUNTAIN_COUNT,INITIAL_ROAD_COUNT,INITIAL_ROCKERY_COUNT);
   }
 
   private void showScene() {

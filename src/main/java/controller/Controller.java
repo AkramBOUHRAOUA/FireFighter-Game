@@ -11,22 +11,21 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.util.Duration;
-import javafx.util.Pair;
-import model.Board;
-import model.ModelElement;
-import model.FirefighterBoard;
+import java.util.ArrayList;
+import java.util.HashMap;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+
+import model.elements.BoardElement;
+import model.elements.EmptyElement;
+import model.world.GameBoard;
 import util.Position;
 import view.Grid;
-import view.ViewElement;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static java.util.Objects.requireNonNull;
 
 public class Controller {
 
-  public static final int PERIOD_IN_MILLISECONDS = 50;
+  public static final int PERIOD_IN_MILLISECONDS = 100;
   @FXML
   public Button restartButton;
   @FXML
@@ -37,15 +36,69 @@ public class Controller {
   private ToggleButton pauseToggleButton;
   @FXML
   private ToggleButton playToggleButton;
+
   @FXML
-  private Grid<ViewElement> grid;
+  private TextField fireCountField;
+  @FXML
+  private TextField firefighterCountField;
+  @FXML
+  private TextField cloudCountField;
+  @FXML
+  private TextField motorCountField;
+  @FXML
+  private TextField mountainCountField;
+  @FXML
+  private TextField roadCountField;
+  @FXML
+  private TextField rockeryCountField;
+
+  @FXML
+  private Grid<BoardElement> grid;
   private Timeline timeline;
-  private Board<List<ModelElement>> board;
+  private GameBoard board;
 
   @FXML
   private void initialize() {
     initializePlayAndPauseToggleButtons();
     initializeTimeline();
+  }
+
+  @FXML
+  private void applyParametersAction() {
+    try {
+      int fires = Integer.parseInt(fireCountField.getText().trim());
+      int firefighters = Integer.parseInt(firefighterCountField.getText().trim());
+      int clouds = Integer.parseInt(cloudCountField.getText().trim());
+      int motors = Integer.parseInt(motorCountField.getText().trim());
+      int mountains = Integer.parseInt(mountainCountField.getText().trim());
+      int roads = Integer.parseInt(roadCountField.getText().trim());
+      int rockery = Integer.parseInt(rockeryCountField.getText().trim());
+
+      // On garde les dimensions actuelles de la grille
+      int rows = board.rowCount();
+      int cols = board.columnCount();
+
+      // On remplace le board par un nouveau configuré avec ces paramètres
+      board = new GameBoard(rows, cols,
+          fires,
+          firefighters,
+          clouds,
+          motors,
+          mountains,
+          roads,
+          rockery);
+
+      board.initializeElements();
+      updateGenerationLabel(0);
+      repaintGrid();
+
+    } catch (NumberFormatException e) {
+      Alert alert = new Alert(AlertType.ERROR);
+      alert.setTitle("Invalid input");
+      alert.setHeaderText("Please enter valid integer values");
+      alert.setContentText("All parameters must be integers.");
+      alert.showAndWait();
+    }
   }
 
   private void initializePlayAndPauseToggleButtons() {
@@ -54,47 +107,33 @@ public class Controller {
     pauseToggleButton.setSelected(true);
   }
 
-  private void setModel(FirefighterBoard firefighterBoard) {
-    this.board = requireNonNull(firefighterBoard, "firefighter.model is null");
+  private void updateBoard() {
+    board.updateToNextGeneration();
+    repaintGrid();
   }
 
-  private void updateBoard(){
-    List<Position> updatedPositions = board.updateToNextGeneration();
-    List<Pair<Position, ViewElement>> updatedSquares = new ArrayList<>();
-    for(Position updatedPosition : updatedPositions){
-      List<ModelElement> squareState = board.getState(updatedPosition);
-      ViewElement viewElement = getViewElement(squareState);
-      updatedSquares.add(new Pair<>(updatedPosition, viewElement));
-    }
-    grid.repaint(updatedSquares);
-    updateGenerationLabel(board.stepNumber());
-  }
-
-  private void repaintGrid(){
+  private void repaintGrid() {
     int columnCount = board.columnCount();
     int rowCount = board.rowCount();
-    ViewElement[][] viewElements = new ViewElement[rowCount][columnCount];
-    for(int column = 0; column < columnCount; column++)
-      for(int row = 0; row < rowCount; row++)
-        viewElements[row][column] = getViewElement(board.getState(new Position(row, column)));
-    grid.repaint(viewElements);
+    HashMap<Position, ArrayList<BoardElement>> elementPositionGrid = new HashMap<>();
+    for (int column = 0; column < columnCount; column++)
+      for (int row = 0; row < rowCount; row++) {
+        if (board.getElementPosition().containsKey(new Position(row, column))
+            && !board.getElementPosition().get(new Position(row, column)).isEmpty()) {
+          elementPositionGrid.put(new Position(row, column), board.getElementPosition().get(new Position(row, column)));
+        } else {
+          ArrayList<BoardElement> x = new ArrayList<>();
+          x.add(new EmptyElement());
+          elementPositionGrid.put(new Position(row, column), x);
+        }
+      }
+    grid.repaint(elementPositionGrid);
     updateGenerationLabel(board.stepNumber());
-  }
-
-  private ViewElement getViewElement(List<ModelElement> squareState) {
-    if(squareState.contains(ModelElement.FIREFIGHTER)){
-      return ViewElement.FIREFIGHTER;
-    }
-    if (squareState.contains(ModelElement.FIRE)){
-      return ViewElement.FIRE;
-    }
-    return ViewElement.EMPTY;
   }
 
   private void initializeTimeline() {
     Duration duration = new Duration(Controller.PERIOD_IN_MILLISECONDS);
-    EventHandler<ActionEvent> eventHandler =
-            event -> updateBoard();
+    EventHandler<ActionEvent> eventHandler = event -> updateBoard();
     KeyFrame keyFrame = new KeyFrame(duration, eventHandler);
     timeline = new Timeline(keyFrame);
     timeline.setCycleCount(Animation.INDEFINITE);
@@ -123,10 +162,44 @@ public class Controller {
     repaintGrid();
   }
 
-  public void initialize(int squareWidth, int squareHeight, int columnCount,
-                                int rowCount, int initialFireCount, int initialFirefighterCount) {
+  public void initialize(int squareWidth, int squareHeight, int columnCount, int rowCount,
+      int initialFireCount,
+      int initialFirefighterCount,
+      int initialCloudCount,
+      int initialMotorizedFireFighterCount,
+      int initialMountainCount,
+      int initialRoadCount,
+      int initialRockeryCount) {
+
     grid.setDimensions(columnCount, rowCount, squareWidth, squareHeight);
-    this.setModel(new FirefighterBoard(columnCount, rowCount, initialFireCount, initialFirefighterCount));
+
+    board = new GameBoard(rowCount, columnCount,
+        initialFireCount,
+        initialFirefighterCount,
+        initialCloudCount,
+        initialMotorizedFireFighterCount,
+        initialMountainCount,
+        initialRoadCount,
+        initialRockeryCount);
+
+    board.initializeElements();
+
+    // Initialiser les champs de texte avec les valeurs courantes
+    if (fireCountField != null)
+      fireCountField.setText(String.valueOf(initialFireCount));
+    if (firefighterCountField != null)
+      firefighterCountField.setText(String.valueOf(initialFirefighterCount));
+    if (cloudCountField != null)
+      cloudCountField.setText(String.valueOf(initialCloudCount));
+    if (motorCountField != null)
+      motorCountField.setText(String.valueOf(initialMotorizedFireFighterCount));
+    if (mountainCountField != null)
+      mountainCountField.setText(String.valueOf(initialMountainCount));
+    if (roadCountField != null)
+      roadCountField.setText(String.valueOf(initialRoadCount));
+    if (rockeryCountField != null)
+      rockeryCountField.setText(String.valueOf(initialRockeryCount));
+
     repaintGrid();
   }
 
@@ -135,7 +208,7 @@ public class Controller {
     updateBoard();
   }
 
-  private void updateGenerationLabel(int value){
+  private void updateGenerationLabel(int value) {
     generationNumberLabel.setText(Integer.toString(value));
   }
 }

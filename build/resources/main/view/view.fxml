@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import view.FirefighterGrid?>
+
+<HBox styleClass="background" stylesheets="@DarkTheme.css"
+        xmlns="http://javafx.com/javafx/21"
+        xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.Controller">
+
+        <VBox spacing="5">
+
+                <Separator prefHeight="24.0" prefWidth="200.0"/>
+
+                <!-- Generation -->
+                <Label text="Generation number" alignment="CENTER" prefWidth="200.0"/>
+                <Label fx:id="generationNumberLabel" alignment="CENTER" prefWidth="200.0"/>
+
+                <Separator prefHeight="24.0" prefWidth="200.0"/>
+
+                <!-- Controls -->
+                <Button fx:id="restartButton" text="Restart" prefWidth="200.0" onAction="#restartButtonAction"/>
+                <Button fx:id="oneStepButton" text="One step" prefWidth="200.0" onAction="#oneStepButtonAction"/>
+                <ToggleButton fx:id="playToggleButton" text="Play" prefWidth="200.0" onAction="#playToggleButtonAction"/>
+                <ToggleButton fx:id="pauseToggleButton" text="Pause" prefWidth="200.0" onAction="#pauseToggleButtonAction"/>
+
+                <Separator prefHeight="24.0"/>
+
+                <!-- Parameters -->
+                <Label text="Simulation parameters"/>
+
+                <Label text="Fires:"/>
+                <TextField fx:id="fireCountField" prefWidth="200"/>
+
+                <Label text="Firefighters:"/>
+                <TextField fx:id="firefighterCountField" prefWidth="200"/>
+
+                <Label text="Clouds:"/>
+                <TextField fx:id="cloudCountField" prefWidth="200"/>
+
+                <Label text="Motorized FF:"/>
+                <TextField fx:id="motorCountField" prefWidth="200"/>
+
+                <Label text="Mountains:"/>
+                <TextField fx:id="mountainCountField" prefWidth="200"/>
+
+                <Label text="Roads:"/>
+                <TextField fx:id="roadCountField" prefWidth="200"/>
+
+                <Label text="Rockery:"/>
+                <TextField fx:id="rockeryCountField" prefWidth="200"/>
+
+                <Button text="Apply parameters" prefWidth="200" onAction="#applyParametersAction"/>
+
+        </VBox>
+
+        <FirefighterGrid fx:id="grid" width="800" height="800"/>
+
+</HBox>
