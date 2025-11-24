@@ -14,10 +14,13 @@ import java.util.*;
 public class MotorizedFireFighter extends FireFighters {
 
     private static final Image IMAGE = new Image("/view/images/motorized_firefighter.png");
+
+    // Services de stratégie
     private final FirePathFinder pathFinder;
     private final FireExtinguishService extinguishService;
 
-    public MotorizedFireFighter(FirePathFinder pathFinder, FireExtinguishService extinguishService) {
+    public MotorizedFireFighter(FirePathFinder pathFinder,
+            FireExtinguishService extinguishService) {
         this.pathFinder = pathFinder;
         this.extinguishService = extinguishService;
     }
@@ -43,20 +46,24 @@ public class MotorizedFireFighter extends FireFighters {
             HashMap<Position, ArrayList<BoardElement>> newMap,
             ArrayList<Position> ext) {
 
-        HashMap<Position, ArrayList<BoardElement>> map = world.getElementPosition();
+        var map = world.getElementPosition();
         List<Position> newPositions = new ArrayList<>();
 
+        // Premier déplacement
         Position first = pathFinder.neighborClosestToFire(world, pos);
         newPositions.add(first);
 
+        // Deuxième déplacement
         Position second = pathFinder.neighborClosestToFire(world, first);
 
-        if (canMove(second, map)) {
+        // S'il peut faire deux pas
+        if (canMove(second, map, newMap)) {
             newPositions.add(second);
             extinguishService.moveTwoAndExtinguish(world, newPositions, this, map, newMap, ext);
         } else {
+            // Sinon, il tente un seul déplacement valide
             for (Position neigh : world.neighbors(pos)) {
-                if (canMove(neigh, map)) {
+                if (canMove(neigh, map, newMap)) {
                     newPositions.add(neigh);
                     extinguishService.moveOneAndExtinguish(world, neigh, this, map, newMap, ext);
                     break;

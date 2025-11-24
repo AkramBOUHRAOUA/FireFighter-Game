@@ -1,5 +1,8 @@
 package model.services;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+
 import model.Visitor.CrossableByFire;
 import model.Visitor.RockeryFinder;
 import model.elements.BoardElement;
@@ -7,19 +10,28 @@ import model.elements.Flammable.Fire;
 import model.world.World;
 import util.Position;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-
+/**
+ * Service responsable du comportement du feu :
+ * - maintenir le feu existant
+ * - décider s’il doit se propager
+ * - propager le feu aux cases voisines
+ *
+ * SRP : cette classe gère UNIQUEMENT la propagation.
+ */
 public class FireSpreadService {
 
     private final MovementService movement;
-    private final CrossableByFire crossable = new CrossableByFire();
-    private final RockeryFinder rockeryFinder = new RockeryFinder();
+    private final CrossableByFire crossable = new CrossableByFire(); // Visitor pour vérifier traversabilité
+    private final RockeryFinder rockeryFinder = new RockeryFinder(); // Visitor pour savoir si case = rocaille
 
     public FireSpreadService(MovementService movement) {
         this.movement = movement;
     }
 
+    /**
+     * Ajoute le feu à la même position dans la nouvelle carte
+     * si la case est compatible avec sa présence.
+     */
     public void keepCurrentFire(World world,
             Position pos,
             Fire fire,
@@ -30,6 +42,11 @@ public class FireSpreadService {
         }
     }
 
+    /**
+     * Gère la propagation du feu selon les règles :
+     * - se propage un tour sur deux (pair) normalement
+     * - dans un Rockery : se propage après 4 tours
+     */
     public void spreadIfNeeded(World world,
             Position pos,
             Fire fire,
@@ -40,13 +57,16 @@ public class FireSpreadService {
 
         boolean inRockery = isInRockery(pos, current);
 
-        boolean mustSpread = (!inRockery && world.stepNumber() % 2 == 0)
-                || (inRockery && turns == 4);
+        // Conditions de propagation
+        boolean mustSpread = (!inRockery && world.stepNumber() % 2 == 0) || // feu normal : un tour sur deux
+                (inRockery && turns == 4); // rocher : propagation lente
 
         if (!mustSpread)
             return;
 
+        // Propagation dans les cases voisines valides
         for (Position neigh : world.neighbors(pos)) {
+
             if (extinguishPositions.contains(neigh))
                 continue;
 
@@ -56,10 +76,15 @@ public class FireSpreadService {
         }
     }
 
+    /**
+     * Vérifie si un feu est situé sur une case de rocaille.
+     */
     private boolean isInRockery(Position pos,
             HashMap<Position, ArrayList<BoardElement>> map) {
+
         if (!map.containsKey(pos))
             return false;
+
         for (BoardElement el : map.get(pos)) {
             if (el.accept(rockeryFinder)) {
                 return true;

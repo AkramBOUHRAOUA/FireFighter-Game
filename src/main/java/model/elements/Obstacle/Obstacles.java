@@ -11,20 +11,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public abstract class Obstacles implements StaticElement {
+
     public abstract Image getImage();
 
     public abstract Boolean accept(Visitor visitor);
 
+    // Les obstacles ne bougent pas : ils restent à leur position
     public void update(World world, Position position,
             HashMap<Position, ArrayList<BoardElement>> newElementPosition,
             ArrayList<Position> extinguishPosition) {
-        if (newElementPosition.containsKey(position))
-            newElementPosition.get(position).add(this);
-        else {
-            ArrayList<BoardElement> boardElements = new ArrayList<>();
-            boardElements.add(this);
-            newElementPosition.put(position, boardElements);
-        }
-    }
 
+        newElementPosition
+                .computeIfAbsent(position, k -> new ArrayList<>())
+                .add(this);
+    }
 }

@@ -1,86 +1,151 @@
 package view;
 
 import javafx.scene.canvas.Canvas;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 import model.elements.BoardElement;
 import util.Position;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class FirefighterGrid extends Canvas implements Grid<model.elements.BoardElement> {
-
-    private void paintElementAtPosition(ArrayList<BoardElement> elementsAtPosition, Position position) {
-        paintSquare(position.row(), position.column(), elementsAtPosition);
-    }
-
-    private void paintSquare(int row, int column, ArrayList<BoardElement> elementsAtPosition) {
-        if (elementsAtPosition == null || elementsAtPosition.isEmpty())
-            return;
-
-        double x = column * squareWidth;
-        double y = row * squareHeight;
-
-        BoardElement top = elementsAtPosition.get(elementsAtPosition.size() - 1);
-
-        getGraphicsContext2D().drawImage(
-                top.getImage(),
-                x,
-                y,
-                squareWidth,
-                squareHeight);
-    }
+/**
+ * A clean, improved grid for rendering BoardElements on a Canvas.
+ * Handles drawing background tiles, elements, grid lines and borders.
+ */
+public class FirefighterGrid extends Canvas implements Grid<BoardElement> {
 
     private int squareWidth;
     private int squareHeight;
     private int columnCount;
     private int rowCount;
 
+    /** Background tile used for empty cells */
+    private Image grassTile;
+
+    public FirefighterGrid() {
+        // A "grass" tile — you can replace by any pixel-art tile you want
+        this.grassTile = new Image("/view/images/empty.png");
+    }
+
+    // ------------------------------------------------------------
+    // GRID DIMENSIONS
+    // ------------------------------------------------------------
+
+    @Override
+    public void setDimensions(int columnCount, int rowCount, int squareWidth, int squareHeight) {
+        this.columnCount = columnCount;
+        this.rowCount = rowCount;
+        this.squareWidth = squareWidth;
+        this.squareHeight = squareHeight;
+
+        setWidth(columnCount * squareWidth);
+        setHeight(rowCount * squareHeight);
+    }
+
+    @Override
+    public int columnCount() {
+        return columnCount;
+    }
+
+    @Override
+    public int rowCount() {
+        return rowCount;
+    }
+
+    // ------------------------------------------------------------
+    // RENDERING
+    // ------------------------------------------------------------
+
     @Override
     public void repaint(HashMap<Position, ArrayList<BoardElement>> elementPositionGrid) {
         clear();
-        paint(elementPositionGrid);
-        paintLines();
+        drawCells(elementPositionGrid);
+        drawGridLines();
+        drawOuterBorder();
     }
 
     private void clear() {
         getGraphicsContext2D().clearRect(0, 0, getWidth(), getHeight());
     }
 
-    private void paint(HashMap<Position, ArrayList<BoardElement>> elementPositionGrid) {
-        for (int column = 0; column < columnCount; column++)
-            for (int row = 0; row < rowCount; row++) {
-                paintElementAtPosition(elementPositionGrid.get(new Position(row, column)), new Position(row, column));
+    /** Draws all cells (background + elements) */
+    private void drawCells(HashMap<Position, ArrayList<BoardElement>> elements) {
+        for (int row = 0; row < rowCount; row++) {
+            for (int col = 0; col < columnCount; col++) {
+
+                Position pos = new Position(row, col);
+
+                // 1. Draw background
+                drawGrass(row, col);
+
+                // 2. Draw elements stacked (top element is visible)
+                ArrayList<BoardElement> list = elements.get(pos);
+
+                if (list != null && !list.isEmpty()) {
+                    BoardElement top = list.get(list.size() - 1);
+                    drawElement(top, row, col);
+                }
             }
+        }
     }
 
-    public int columnCount() {
-        return columnCount;
+    private void drawGrass(int row, int col) {
+        double x = col * squareWidth;
+        double y = row * squareHeight;
+
+        getGraphicsContext2D().drawImage(
+                grassTile,
+                x,
+                y,
+                squareWidth,
+                squareHeight);
     }
 
-    public int rowCount() {
-        return rowCount;
+    private void drawElement(BoardElement element, int row, int col) {
+        double x = col * squareWidth;
+        double y = row * squareHeight;
+
+        getGraphicsContext2D().drawImage(
+                element.getImage(),
+                x,
+                y,
+                squareWidth,
+                squareHeight);
     }
 
-    @Override
-    public void setDimensions(int columnCount, int rowCount, int squareWidth, int squareHeight) {
-        this.squareWidth = squareWidth;
-        this.squareHeight = squareHeight;
-        this.columnCount = columnCount;
-        this.rowCount = rowCount;
+    // ------------------------------------------------------------
+    // GRID LINES & BORDER
+    // ------------------------------------------------------------
+
+    /** Draw fine grid lines */
+    private void drawGridLines() {
+        var gc = getGraphicsContext2D();
+        gc.setStroke(Color.rgb(40, 40, 40, 0.35)); // smooth gray lines
+
+        // Vertical lines
+        for (int col = 0; col <= columnCount; col++) {
+            double x = col * squareWidth;
+            gc.strokeLine(x, 0, x, rowCount * squareHeight);
+        }
+
+        // Horizontal lines
+        for (int row = 0; row <= rowCount; row++) {
+            double y = row * squareHeight;
+            gc.strokeLine(0, y, columnCount * squareWidth, y);
+        }
     }
 
-    private void paintLines() {
-        paintHorizontalLines();
-        paintVerticalLines();
-    }
+    /** Draw outer thick border */
+    private void drawOuterBorder() {
+        var gc = getGraphicsContext2D();
+        gc.setStroke(Color.BLACK);
+        gc.setLineWidth(3);
 
-    private void paintVerticalLines() {
-        for (int column = 0; column < columnCount; column++)
-            getGraphicsContext2D().strokeLine(column * squareWidth, 0, column * squareWidth, getHeight());
+        gc.strokeRect(
+                0,
+                0,
+                columnCount * squareWidth,
+                rowCount * squareHeight);
     }
-
-    private void paintHorizontalLines() {
-        for (int row = 0; row < rowCount; row++)
-            getGraphicsContext2D().strokeLine(0, row * squareHeight, getWidth(), row * squareHeight);
-    }
-
 }

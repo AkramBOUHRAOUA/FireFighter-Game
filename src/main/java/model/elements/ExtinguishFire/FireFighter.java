@@ -13,16 +13,22 @@ import java.util.*;
 public class FireFighter extends FireFighters {
 
     private static final Image IMAGE = new Image("/view/images/firefighter.png");
+
+    // Service pour trouver le chemin vers le feu
     private final FirePathFinder pathFinder;
+
+    // Service qui gère l’extinction
     private final FireExtinguishService extinguishService;
 
-    public FireFighter(FirePathFinder pathFinder, FireExtinguishService extinguishService) {
+    public FireFighter(FirePathFinder pathFinder,
+            FireExtinguishService extinguishService) {
         this.pathFinder = pathFinder;
         this.extinguishService = extinguishService;
     }
 
     public FireFighter() {
-        this(new FirePathFinder(), new FireExtinguishService(new model.services.MovementService()));
+        this(new FirePathFinder(),
+                new FireExtinguishService(new model.services.MovementService()));
     }
 
     @Override
@@ -40,16 +46,21 @@ public class FireFighter extends FireFighters {
             HashMap<Position, ArrayList<BoardElement>> newMap,
             ArrayList<Position> ext) {
 
-        HashMap<Position, ArrayList<BoardElement>> map = world.getElementPosition();
+        var map = world.getElementPosition();
 
+        // Cherche la case voisine la plus proche du feu
         Position newPos = pathFinder.neighborClosestToFire(world, pos);
+
+        // Empêche le feu sur la case actuelle
         ext.add(pos);
 
-        if (canMove(newPos, map)) {
+        // Si le pompier peut aller à la position idéale
+        if (canMove(newPos, map, newMap)) {
             extinguishService.moveOneAndExtinguish(world, newPos, this, map, newMap, ext);
         } else {
+            // Sinon, il essaie un autre voisin valide
             for (Position neigh : world.neighbors(pos)) {
-                if (canMove(neigh, map)) {
+                if (canMove(neigh, map, newMap)) {
                     extinguishService.moveOneAndExtinguish(world, neigh, this, map, newMap, ext);
                     return;
                 }

@@ -19,8 +19,15 @@ import java.util.HashMap;
 import util.Position;
 import model.Builder.IGameBuilder;
 
+/**
+ * Implémentation du pattern Builder.
+ * Construit un monde complet (clouds, feux, pompiers, routes, montagnes…).
+ * Injection des services utilisés par plusieurs entités (Movement,
+ * PathFinder…).
+ */
 public class GameBuilder implements IGameBuilder {
 
+    // Quantités des différents éléments
     int firefighters = 0;
     int fires = 0;
     int clouds = 0;
@@ -29,11 +36,13 @@ public class GameBuilder implements IGameBuilder {
     int mountains = 0;
     int rockerys = 0;
 
+    // Services réutilisés par les entités créées
     MovementService movement = new MovementService();
     FirePathFinder pathFinder = new FirePathFinder();
     FireSpreadService spreadService = new FireSpreadService(movement);
     FireExtinguishService extinguishService = new FireExtinguishService(movement);
 
+    // Référence vers le monde et sa map d’éléments
     private final HashMap<Position, ArrayList<BoardElement>> elementPosition;
     private final World world;
 
@@ -42,6 +51,7 @@ public class GameBuilder implements IGameBuilder {
         this.world = world;
     }
 
+    // Chaque méthode stocke la quantité voulue puis renvoie this (builder fluide)
     @Override
     public IGameBuilder setFire(int fires) {
         this.fires = fires;
@@ -82,35 +92,32 @@ public class GameBuilder implements IGameBuilder {
         return this;
     }
 
+    /**
+     * Construit réellement la carte.
+     * Chaque élément est instancié puis placé via son initialize().
+     */
     @Override
     public void build() {
 
-        for (int i = 0; i < clouds; i++) {
+        for (int i = 0; i < clouds; i++)
             new Cloud().initialize(world, elementPosition);
-        }
 
-        for (int i = 0; i < roads; i++) {
+        for (int i = 0; i < roads; i++)
             new Road().initialize(world, elementPosition);
-        }
 
-        for (int i = 0; i < rockerys; i++) {
+        for (int i = 0; i < rockerys; i++)
             new Rockery().initialize(world, elementPosition);
-        }
 
-        for (int i = 0; i < fires; i++) {
+        for (int i = 0; i < fires; i++)
             new Fire(movement, spreadService).initialize(world, elementPosition);
-        }
 
-        for (int i = 0; i < motorizedFireFighters; i++) {
+        for (int i = 0; i < motorizedFireFighters; i++)
             new MotorizedFireFighter(pathFinder, extinguishService).initialize(world, elementPosition);
-        }
 
-        for (int i = 0; i < firefighters; i++) {
+        for (int i = 0; i < firefighters; i++)
             new FireFighter(pathFinder, extinguishService).initialize(world, elementPosition);
-        }
 
-        for (int i = 0; i < mountains; i++) {
+        for (int i = 0; i < mountains; i++)
             new Mountain().initialize(world, elementPosition);
-        }
     }
 }

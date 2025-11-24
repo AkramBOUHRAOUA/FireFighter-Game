@@ -14,6 +14,8 @@ import java.util.HashMap;
 public class Rockery implements BoardElement {
 
     private static final Image IMAGE = new Image("/view/images/rockery.png");
+
+    // Service pour vérifier si la case est traversable
     private final MovementService movement = new MovementService();
 
     @Override
@@ -29,8 +31,10 @@ public class Rockery implements BoardElement {
         return visitor.visit(this);
     }
 
+    // Placement initial d'un rocher dans une case compatible
     @Override
-    public void initialize(World world, HashMap<Position, ArrayList<BoardElement>> elementPosition) {
+    public void initialize(World world,
+            HashMap<Position, ArrayList<BoardElement>> elementPosition) {
 
         Position position = world.randomPosition();
 
@@ -41,16 +45,22 @@ public class Rockery implements BoardElement {
         addElement(elementPosition, position);
     }
 
-    private boolean canInitialise(Position pos, HashMap<Position, ArrayList<BoardElement>> map) {
+    // Vérifie si un rocher peut occuper cette case
+    private boolean canInitialise(Position pos,
+            HashMap<Position, ArrayList<BoardElement>> map) {
         return movement.canEnter(map, pos, new CrossableByRockery());
     }
 
-    private void addElement(HashMap<Position, ArrayList<BoardElement>> map, Position pos) {
+    // Ajoute un rocher dans la case
+    private void addElement(HashMap<Position, ArrayList<BoardElement>> map,
+            Position pos) {
         movement.addElement(map, pos, this);
     }
 
+    // Les rochers sont statiques, comme les montagnes
     @Override
-    public void update(World world, Position position,
+    public void update(World world,
+            Position position,
             HashMap<Position, ArrayList<BoardElement>> newElementPosition,
             ArrayList<Position> extinguishPosition) {
 
