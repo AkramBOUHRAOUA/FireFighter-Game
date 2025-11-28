@@ -25,4 +25,9 @@ public abstract class Obstacles implements StaticElement {
                 .computeIfAbsent(position, k -> new ArrayList<>())
                 .add(this);
     }
+
+    @Override
+    public int getLayer() {
+        return 0;
+    }
 }

@@ -133,4 +133,5 @@ public class Road extends Obstacles {
 
         newMap.computeIfAbsent(pos, k -> new ArrayList<>()).add(this);
     }
+
 }

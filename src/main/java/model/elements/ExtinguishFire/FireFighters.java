@@ -78,4 +78,10 @@ public abstract class FireFighters implements DynamicElement {
             Position position,
             HashMap<Position, ArrayList<BoardElement>> newElementPosition,
             ArrayList<Position> extinguishPosition);
+
+    @Override
+    public int getLayer() {
+        return 2;
+    }
+
 }

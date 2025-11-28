@@ -45,4 +45,9 @@ public class EmptyElement implements BoardElement {
             HashMap<Position, ArrayList<BoardElement>> newElementPosition,
             ArrayList<Position> extinguishPosition) {
     }
+
+    @Override
+    public int getLayer() {
+        return -1;
+    }
 }

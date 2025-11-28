@@ -42,4 +42,9 @@ public interface BoardElement {
             HashMap<Position, ArrayList<BoardElement>> newElementPosition,
             ArrayList<Position> extinguishPosition) {
     }
+
+    default int getLayer() {
+        return 0; // par défaut : sol
+    }
+
 }

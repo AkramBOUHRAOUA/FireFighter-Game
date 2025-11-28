@@ -85,4 +85,10 @@ public class Fire implements DynamicElement {
         // Gestion de la propagation selon les règles (tour pair, rocher, etc.)
         spreadService.spreadIfNeeded(world, pos, this, turns, current, newMap, extinguishPositions);
     }
+
+    @Override
+    public int getLayer() {
+        return 1;
+    }
+
 }

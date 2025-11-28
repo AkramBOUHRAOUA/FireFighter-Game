@@ -76,15 +76,20 @@ public class FirefighterGrid extends Canvas implements Grid<BoardElement> {
 
                 Position pos = new Position(row, col);
 
-                // 1. Draw background
+                // 1. fond (herbe)
                 drawGrass(row, col);
 
-                // 2. Draw elements stacked (top element is visible)
+                // 2. liste d’éléments sur cette case
                 ArrayList<BoardElement> list = elements.get(pos);
 
                 if (list != null && !list.isEmpty()) {
-                    BoardElement top = list.get(list.size() - 1);
-                    drawElement(top, row, col);
+                    // trier par layer croissant : 0 = sol/obstacles, 1 = feu, 2 = pompiers, etc.
+                    list.sort((a, b) -> Integer.compare(a.getLayer(), b.getLayer()));
+
+                    // dessiner chaque élément dans l’ordre
+                    for (BoardElement element : list) {
+                        drawElement(element, row, col);
+                    }
                 }
             }
         }

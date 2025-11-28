@@ -53,4 +53,7 @@ public class Cloud implements DynamicElement {
         // Indique que la case est affectée ou occupée
         ext.add(newPos);
     }
+    @Override
+public int getLayer() { return 3; }
+
 }
