@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "vscjava.vscode-java-pack",
+    "redhat.java",
+    "vscjava.vscode-maven",
+    "vscjava.vscode-gradle",
+    "shrey150.javafx-support",
+    "academiadosdevs.javafx-support"
+  ]
+}

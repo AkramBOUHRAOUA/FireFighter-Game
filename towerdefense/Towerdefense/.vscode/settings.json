@@ -1,0 +1,17 @@
+{
+	"java.project.sourcePaths": [
+		"app/src/main/java"
+	],
+	"java.project.outputPath": "bin",
+	"java.project.referencedLibraries": [
+		"lib/**/*.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx.base.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx.controls.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx.fxml.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx.graphics.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx.media.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx.swing.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx.web.jar",
+		"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib/javafx-swt.ja"
+	]
+}

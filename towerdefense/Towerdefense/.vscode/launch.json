@@ -1,0 +1,19 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"vmArgs": "--module-path \"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib\" --add-modules javafx.controls,javafx.fxml",
+			"type": "java",
+			"name": "Launch Current File",
+			"request": "launch",
+			"mainClass": "${file}"
+		},
+		{
+			"vmArgs": "--module-path \"/media/bouhraoua/e5286e64-4050-4c14-9639-7743c349d55e1/l3_Projects/conception/Tp/Towerdefense/app/lib\" --add-modules javafx.controls,javafx.fxml",
+			"type": "java",
+			"name": "Launch App",
+			"request": "launch",
+			"mainClass": "App"
+		}
+	]
+}
