@@ -1,217 +1,42 @@
-# **Projet : Simulation d'un Système de Pompiers**
+# FireFighter
 
-## _Projet universitaire de Programmation et Conception_
+A fire-fighting simulation in Java and JavaFX. Fires spread across a pixel-art grid, firefighters and fire trucks go out to put them out, clouds drift around and help, and roads, mountains and rocks get in the way.
 
----
+It was the main project of the programming and software design course in my third year at Aix-Marseille University. The course gave us a small starting version; the point of the project was to redesign it properly: a clean architecture, design patterns where they actually help, and code that's easy to extend. The class diagram is in `docs/DiagrammeDeClass.jpg` and the full report (in French) in `docs/firefighter_rapport.pdf`.
 
-# **Présentation générale**
+## What it does
 
-Ce projet implémente une **simulation complète d’un système dynamique** où différents types d’entités (feux, pompiers, nuages, obstacles…) interagissent sur une **grille en pixel-art**.
+Each turn, every moving element works out its next state. Fire spreads to its neighbours, firefighters walk towards the nearest fire using a breadth-first search, trucks move two cells per turn, and anything next to a firefighter, a truck or a cloud gets put out. Then the grid is redrawn.
 
-Chaque tour de simulation met à jour la position des entités, propage le feu, déplace les pompiers, applique des règles physiques simplifiées, et redessine la grille graphiquement grâce à JavaFX.
+In the window you can play, pause, restart or go step by step, and choose how many fires, firefighters, trucks, clouds, mountains, roads and rocks to start with.
 
-L’objectif pédagogique était de :
-
-- Concevoir une architecture modulaire et extensible
-- Séparer proprement les responsabilités
-- Utiliser des **patrons de conception** pertinents
-- Appliquer les **principes SOLID**
-- Construire un moteur de simulation réutilisable
-- Produire une interface graphique claire et interactive
-
----
-
-# **Fonctionnalités principales**
-
-### ✔ Simulation dynamique en temps réel
-
-- Propagation du feu
-- Déplacement autonome de pompiers
-- Gestion des obstacles (routes, montagnes, rochers)
-- Intervention motorisée (camion de pompier)
-- Extinction automatique des feux
-
-### ✔ Interface graphique JavaFX
-
-- Grille pixel-art
-- Boutons de contrôle : Jouer / Pause / Restart / Step
-- Paramétrage dynamique des entités
-- Améliorations visuelles (grass, bordures, ligne de grille)
-
-### ✔ Configuration flexible
-
-L’utilisateur peut choisir :
-
-- nombre de feux
-- nombre de pompiers
-- nombre de camions
-- nombre de montagnes
-- nombre de routes
-- nombre de "rockery"
-- nombre de nuages
-
----
-
-# **Architecture générale du projet**
-
-Le projet est organisé en packages clairs et cohérents :
+## How it's built
 
 ```
 model/
-    elements/               // Toutes les entités du monde
-        ExtinguishFire/     // Pompiers, camion, nuages
-        Flammable/          // Feu
-        Obstacle/           // Route, montagne, rocher
-    services/               // Logique métier (chemins, propagation...)
-    Visitor/                // Pattern Visitor
-    initialization/         // Builder + Director
-    world/                  // Le GameBoard principal
-view/
-    FirefighterGrid.java    // Affichage graphique
-controller/
-    Controller.java         // Contrôleur MVC
-util/
-    Position.java           // Objet position immutable
+  elements/          everything on the board: fire, firefighters, trucks, clouds, obstacles
+  services/          the rules: fire spreading, putting fires out, movement, path finding
+  Visitor/           which elements can cross which cells
+  initialization/    builds the board from the chosen settings
+  world/             GameBoard, the simulation itself
+view/                the grid on screen
+controller/          the buttons and settings
+util/Position.java   an immutable position
 ```
 
----
+A few choices worth explaining:
 
-# 🧱 **UML du projet**
+- Whether an element can walk onto a cell (can a truck cross a mountain? can fire spread onto a road?) is decided with the Visitor pattern, so adding a new obstacle doesn't mean editing every element.
+- Fire spreading, extinguishing and movement are separate services passed into the elements, so a different spreading rule can be swapped in without touching `Fire`.
+- The board is built by a `Director` driving a `GameBuilder`, which keeps the setup code out of the simulation.
+- The whole thing follows MVC: the model doesn't know about JavaFX at all.
 
-Voici le diagramme UML complet :
+## Running it
 
-![Diagramme UML](docs/DiagrammeDeClass.jpg)
+You need Java 21. Gradle and JavaFX are downloaded on the first run.
 
----
-
-# **Principes SOLID appliqués**
-
-### **S — Single Responsibility Principle**
-
-Chaque classe n’a **qu’une seule responsabilité** :
-
-- `FireSpreadService` → gérer la propagation du feu
-- `FireExtinguishService` → gestion de l’extinction
-- `MovementService` → gestion des déplacements
-- `Grid` → affichage
-- `GameBoard` → moteur de simulation
-
-### **O — Open/Closed Principle**
-
-Les entités peuvent être **étendues sans modification**, exemple :
-
-- ajouter un nouveau type d’obstacle
-- ajouter un nouveau type de pompier
-- ajouter un nouvel algorithme de propagation
-
-### **L — Liskov Substitution Principle**
-
-Toutes les entités héritent de `BoardElement`, donc interchangeables.
-
-### **I — Interface Segregation**
-
-Interfaces séparées :
-
-- `DynamicElement`
-- `StaticElement`
-- `Board`
-- `World`
-- `Grid`
-
-### **D — Dependency Inversion**
-
-Exemple :
-
-```java
-Fire f = new Fire(new MovementService(), new FireSpreadService(...));
-```
-
-Les entités dépendant d’abstractions (services) et non de classes concrètes.
-
----
-
-# **Patrons de conception utilisés**
-
-### **Pattern VISITOR**
-
-Utilisé pour déterminer si une case est traversable selon l’entité.
-Permet d’étendre les règles sans modifier les entités.
-
-### **Pattern STRATEGY**
-
-- `FirePathFinder`
-- `FireSpreadService`
-- `MovementService`
-
-Chaque service représente une stratégie interchangeable.
-
-### **Pattern BUILDER + DIRECTOR**
-
-Permet d’initialiser proprement la grille selon les paramètres utilisateur.
-
-### **MVC (Model - View - Controller)**
-
-- **Model** → simulation et logique interne
-- **View** → `FirefighterGrid` + FXML
-- **Controller** → interactions utilisateur
-
----
-
-# **Fonctionnement de la simulation**
-
-### Initialisation
-
-Le `Director` utilise le `GameBuilder` pour créer :
-
-- obstacles
-- feux
-- pompiers
-- nuages
-
-### Chaque tour (`updateToNextGeneration`)
-
-- Les entités dynamiques calculent leur prochain état
-- Le feu se propage selon les règles du spread service
-- Les pompiers se déplacent vers le feu (BFS)
-- Le camion fait 2 déplacements / tour
-- Extinction des feux adjacents
-- Mise à jour de la grille graphique
-
----
-
-# **Compilation & Exécution**
-
-Assurez-vous d’avoir :
-
-- Java 21
-- Gradle 8+
-- JavaFX installé (ou via Gradle plugin)
-
-### ✔ Lancer la simulation
-
-```
+```bash
 ./gradlew run
 ```
 
----
-
-# **Ressources graphiques (pixel-art)**
-
-Tous les sprites du projet ont été générés spécialement pour la simulation :
-
-- empty (grass)
-- fire
-- cloud
-- motorized firefighter
-- firefighter
-- rockery
-- mountain
-- road
-
----
-
-# **Auteur**
-
-**Akram Bouhraoua**
-Projet universitaire — Licence Informatique
-Programmation et Conception — Java/JavaFX
+The sprites (grass, fire, cloud, firefighter, truck, rocks, mountain, road) were made for this project.
